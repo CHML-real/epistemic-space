@@ -74,7 +74,7 @@ print(cost.efficiency(validated_novel=3))
 | [epistemic-gate](https://pypi.org/project/epistemic-gate/) | validity gate, efficiency frontier and ontology gate on a MAPIE backend |
 | [duens](https://pypi.org/project/duens/) | dual ensembles, error-correlation estimates and minority hypotheses |
 | [leapsim](https://pypi.org/project/leapsim/) | simulation testbed built on the four packages above |
-| [leapsim-bench](https://github.com/CHML-real/leapsim-bench) | benchmark runs and result files (GitHub only) |
+| [leapsim-bench](https://github.com/CHML-real/leapsim-bench) | benchmark runs; results also on [Hugging Face](https://huggingface.co/datasets/CHML-real/leapsim-bench) |
 
 ## 한국어 요약
 
