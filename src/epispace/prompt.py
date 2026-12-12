@@ -15,8 +15,6 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
-EPS = 1e-12
-
 __all__ = ["PromptState", "completeness"]
 
 
@@ -24,10 +22,15 @@ def completeness(h_prior: ArrayLike, h_obs: ArrayLike, h_full: ArrayLike) -> NDA
     """C = (H(Y) - H(Y|x_obs)) / (H(Y) - H(Y|c_full)), clipped to [0, 1].
 
     Returns 1 where the full context removes no uncertainty at all."""
-    hp, ho, hf = (np.asarray(v, dtype=float) for v in (h_prior, h_obs, h_full))
+    hp, ho, hf = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (h_prior, h_obs, h_full)))
+    if any(np.any(~np.isfinite(h) | (h < 0)) for h in (hp, ho, hf)):
+        raise ValueError("entropies must be finite and non-negative")
     denom = hp - hf
-    c = np.where(denom > EPS, (hp - ho) / np.maximum(denom, EPS), 1.0)
-    return np.clip(c, 0.0, 1.0)
+    tolerance = 4 * np.finfo(float).eps * np.maximum(hp, hf)
+    if np.any(denom < -tolerance):
+        raise ValueError("full-context entropy cannot exceed prior entropy")
+    removed = np.clip(hp - ho, 0.0, np.maximum(denom, 0.0))
+    return np.divide(removed, denom, out=np.ones_like(denom), where=denom > 0)
 
 
 @dataclass(frozen=True)
@@ -77,7 +80,10 @@ class PromptState:
 
     def apply(self, c: ArrayLike, fill: float = 0.5) -> NDArray[np.float64]:
         """Context as the model sees it: unobserved variables replaced by fill."""
-        return np.where(self.arr(), np.asarray(c, dtype=float), fill)
+        context = np.asarray(c, dtype=float)
+        if context.ndim == 0 or context.shape[-1] != self.m:
+            raise ValueError("context must have one value per prompt variable")
+        return np.where(self.arr(), context, fill)
 
     def _same_m(self, other: PromptState) -> None:
         if self.m != other.m:

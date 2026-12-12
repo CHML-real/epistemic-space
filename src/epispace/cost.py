@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass, field
+from math import isfinite
 
 __all__ = ["CostLedger"]
 
@@ -19,9 +20,10 @@ class CostLedger:
     _items: list[tuple[str, float, float, int]] = field(default_factory=list)  # (kind, qty, price, round)
 
     def record(self, kind: str, quantity: float, unit_cost: float = 1.0, rnd: int = 0) -> float:
-        if quantity < 0 or unit_cost < 0:
-            raise ValueError("quantity and unit_cost must be non-negative")
-        self._items.append((kind, float(quantity), float(unit_cost), int(rnd)))
+        quantity, unit_cost = float(quantity), float(unit_cost)
+        if not all(isfinite(v) and v >= 0 for v in (quantity, unit_cost, quantity * unit_cost)):
+            raise ValueError("quantity, unit_cost and the resulting cost must be finite and non-negative")
+        self._items.append((kind, quantity, unit_cost, int(rnd)))
         return quantity * unit_cost
 
     @property

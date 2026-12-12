@@ -52,3 +52,31 @@ def test_cost_ledger():
     assert CostLedger().efficiency(5) == 0.0
     with pytest.raises(ValueError):
         c.record("x", -1)
+
+
+def test_completeness_keeps_small_reducible_uncertainty_and_rejects_invalid_values():
+    assert completeness(5e-13, 5e-13, 0) == 0
+    assert completeness(5e-13, 2.5e-13, 0) == 0.5
+    assert np.array_equal(completeness(1, [1, 0.5, 0], 0), [0, 0.5, 1])
+    for values in ((np.nan, 0, 0), (1, np.inf, 0), (1, 0, 2), (1, -0.1, 0)):
+        with pytest.raises(ValueError):
+            completeness(*values)
+    with pytest.raises(ValueError):
+        PromptState.full(3).apply([1])
+
+
+def test_malformed_outcomes_and_costs_are_rejected():
+    with pytest.raises(ValueError, match="one-dimensional"):
+        Outcome5.build([[1, 0]], [[0.3, 0.3]], [[1, 0]], [[0.8, 0.9]])
+    with pytest.raises(ValueError, match="finite"):
+        Outcome5.build([0], [0.1], [1], [np.nan])
+    outcome = Outcome5.build([0], [0.1], [1], [0.5])
+    assert outcome.labels().tolist() == ["hallucination"]
+    with pytest.raises(ValueError):
+        outcome.labels(np.nan)
+
+    ledger = CostLedger()
+    for quantity, price in ((np.nan, 1), (1, np.inf), (1e308, 1e308)):
+        with pytest.raises(ValueError):
+            ledger.record("generate", quantity, price)
+    assert len(ledger) == 0

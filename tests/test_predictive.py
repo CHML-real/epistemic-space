@@ -66,3 +66,49 @@ def test_predictive_state_api_and_sampling():
 def test_normalize_rejects_zero_mass():
     with pytest.raises(ValueError):
         PredictiveState(np.zeros(3))
+
+
+def test_boundary_support_and_exact_entropy():
+    p = np.array([1 - 1e-15, 1e-15, 0.0])
+    assert np.array_equal(temper(p, 1.0), PredictiveState(p).probs)
+    assert temper(p, 1000.0)[2] == 0.0
+    assert temper([1, 0], 1000.0).tolist() == [1.0, 0.0]
+    assert np.isfinite(temper(p, 1e-310)).all()
+    assert entropy(p) == pytest.approx(-np.dot(p[:2], np.log(p[:2])), rel=1e-10, abs=0)
+    assert np.isposinf(kl([1, 0], [0, 1]))
+    assert kl([1 - 5e-13, 5e-13], [1 - 1e-13, 1e-13]) > 0
+    for tau in (np.nan, np.inf):
+        with pytest.raises(ValueError):
+            temper(p, tau)
+
+
+@pytest.mark.parametrize("metric", [bhattacharyya, fisher_rao, hellinger, kl])
+def test_answer_axes_must_match(metric):
+    with pytest.raises(ValueError, match="same number of answers"):
+        metric([0.6, 0.4], [1.0])
+    assert metric([[0.6, 0.4]], [0.5, 0.5]).shape == (1,)
+
+
+def test_distances_resolve_small_changes():
+    p = np.array([0.23, 0.33, 0.44])
+    q = p + [1e-10, -1e-10, 0.0]
+    for distance in (fisher_rao, hellinger):
+        assert distance(p, p) == 0
+        assert distance(p, q) > 0
+    assert kl([0.5, 0.5], [0.5 + 1e-10, 0.5 - 1e-10]) == pytest.approx(2e-20, rel=1e-6, abs=0)
+
+
+def test_predictive_multiaxis_batches_and_finite_input():
+    p = np.eye(3)[np.array([[0, 1, 2, 0], [2, 1, 0, 2]])]
+    state = PredictiveState(p)
+    indices = p.argmax(axis=-1)
+    assert np.array_equal(state.prob_of(indices), np.ones((2, 4)))
+    assert np.array_equal(state.prob_of(0), p[..., 0])
+    assert np.array_equal(state.sample(np.random.default_rng(0), tau=10), indices)
+    assert state.sample(np.random.default_rng(0)).dtype == np.int64
+    assert not state.probs.flags.writeable
+    assert np.array_equal(PredictiveState([1e308, 1e308]).probs, [0.5, 0.5])
+    assert np.array_equal(PredictiveState.from_logits([0, -np.inf]).probs, [1, 0])
+    for bad in ([np.nan, 1], [np.inf, 1], []):
+        with pytest.raises(ValueError):
+            PredictiveState(bad)

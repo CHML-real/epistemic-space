@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Preserve predictive support under temperature changes and use numerically stable distances.
+- Validate answer spaces, prompt entropy inputs, outcome axes, and cost entries.
+- Support multi-axis predictive batches and sparse partition overlap counts.
+- Document source installation and the default post-verification label rule.
+
 ## [0.1.0] - 2026-12-12
 
 ### Added

@@ -18,7 +18,10 @@ LABELS = ("intuition", "hallucination", "grounded_known", "unconfident_error", "
 
 
 def _vec(x: ArrayLike) -> NDArray[np.float64]:
-    return np.atleast_1d(np.asarray(x, dtype=float))
+    values = np.atleast_1d(np.asarray(x, dtype=float))
+    if values.ndim != 1 or not np.all(np.isfinite(values)):
+        raise ValueError("outcome axes must be one-dimensional and finite")
+    return values
 
 
 @dataclass
@@ -62,8 +65,13 @@ class Outcome5:
         return len(self.truth)
 
     def labels(self, conf_threshold: float = 0.5) -> NDArray[np.str_]:
-        """intuition = true & novel; hallucination = false & confident;
-        grounded_known = true & not novel; unconfident_error = false & not confident."""
+        """Classify verified outcomes using truth, novelty and confidence.
+
+        A false answer meets the hallucination label at or above conf_threshold.
+        The label does not identify the source of the error.
+        """
+        if not 0 <= conf_threshold <= 1:
+            raise ValueError("conf_threshold must lie in [0, 1]")
         out = np.full(len(self), "other", dtype=object)
         conf = self.confidence >= conf_threshold
         t, nv = self.truth > 0, self.novelty > 0

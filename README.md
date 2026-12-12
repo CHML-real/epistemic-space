@@ -16,9 +16,11 @@ mismatch can be measured separately instead of being collapsed into one score.
 
 ## Install
 
+From a checkout of this repository:
+
 ```bash
-pip install epistemic-space            # numpy only
-pip install "epistemic-space[check]"   # + clusim, used to cross-check VI in tests
+python -m pip install .            # NumPy only
+python -m pip install ".[dev]"     # development and cross-check tests
 ```
 
 ## Quick start
@@ -48,12 +50,18 @@ print(cost.efficiency(validated_novel=3))
 
 - The square-root map `p ↦ √p` sends the simplex onto the positive orthant of the unit sphere. Under it the
   Fisher–Rao distance is twice the great-circle angle: `d_FR(p, q) = 2 arccos Σ √(p_y q_y)`.
+- Predictive distances and KL require matching answer axes and support broadcasting on batch axes.
+  KL is infinite if the second distribution excludes an answer assigned positive mass by the first.
+  Temperature preserves zero-probability answers; `tau=1` leaves the normalized distribution unchanged.
 - `Partition` stores canonical labels, so equal partitions compare equal. `meet` is the coarsest common
   refinement and `join` the finest common coarsening; the test suite checks the lattice laws exhaustively on
   all 15 partitions of 4 atoms.
 - VI is reported in nats (Meilă, 2007). clusim reports bits; divide by ln 2 to compare.
 - `completeness` returns the share of *reducible* uncertainty a prompt removes. A complete prompt still leaves
   the world's own uncertainty, so completeness is not truth.
+- `Outcome5.labels()` applies a post-verification label using truth, novelty and confidence. Its default
+  hallucination label requires a false answer with confidence at least 0.5. Error attribution and threshold
+  calibration are separate tasks.
 
 ## 한국어 요약
 

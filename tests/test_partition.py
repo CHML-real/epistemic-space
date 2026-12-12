@@ -122,3 +122,36 @@ def test_lattice_exhaustive_small():
         upper = [c for c in parts if a <= c and b <= c]
         assert all(c <= m for c in lower)
         assert all(j <= c for c in upper)
+
+
+def test_sparse_partition_metrics_and_empty_partition():
+    k = 50_000
+    fine = Partition.identity(k)
+    pairs = Partition(tuple(i // 2 for i in range(k)))
+    assert vi(fine, pairs) == pytest.approx(np.log(2))
+    assert vi(fine, fine) == 0.0
+    assert mutual_information(fine, fine) == pytest.approx(np.log(k))
+    assert nmi(fine, fine) == pytest.approx(1.0)
+    empty = Partition.from_blocks([])
+    assert vi(empty, empty) == 0.0
+    assert mutual_information(empty, empty) == 0.0
+    assert nmi(empty, empty) == 1.0
+
+
+def test_partition_validates_indices_and_interoperates_with_subclasses():
+    with pytest.raises(ValueError):
+        Partition.from_blocks([[0, 1], [-1]], k=3)
+    with pytest.raises(ValueError):
+        Partition.identity(3).merge(0, 3)
+    with pytest.raises(ValueError):
+        Partition.identity(3).project([1])
+
+    class DerivedPartition(Partition):
+        pass
+
+    fine = Partition.identity(3)
+    equivalent = DerivedPartition.identity(3)
+    assert fine == equivalent
+    assert len({fine, equivalent}) == 1
+    assert isinstance(equivalent.join(fine), DerivedPartition)
+    assert isinstance(equivalent.meet(fine), DerivedPartition)
