@@ -1,5 +1,7 @@
 # epistemic-space
 
+[![PyPI](https://img.shields.io/pypi/v/epistemic-space)](https://pypi.org/project/epistemic-space/) [![Python](https://img.shields.io/pypi/pyversions/epistemic-space)](https://pypi.org/project/epistemic-space/) [![CI](https://github.com/CHML-real/epistemic-space/actions/workflows/ci.yml/badge.svg)](https://github.com/CHML-real/epistemic-space/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 Epistemic state spaces for generative models, with exact metrics and lattice operations.
 
 `epistemic-space` (import name `epispace`) gives typed objects for the spaces in which a generative model's
@@ -62,6 +64,17 @@ print(cost.efficiency(validated_novel=3))
 - `Outcome5.labels()` applies a post-verification label using truth, novelty and confidence. Its default
   hallucination label requires a false answer with confidence at least 0.5. Error attribution and threshold
   calibration are separate tasks.
+
+## Related packages
+
+| Package | Role |
+| --- | --- |
+| **epistemic-space** (this package) | shared types: predictive simplex, partition lattice, prompt lattice, five-axis outcome, cost ledger |
+| [kledger](https://pypi.org/project/kledger/) | two-store knowledge ledger with an append-only event log |
+| [epistemic-gate](https://pypi.org/project/epistemic-gate/) | validity gate, efficiency frontier and ontology gate on a MAPIE backend |
+| [duens](https://pypi.org/project/duens/) | dual ensembles, error-correlation estimates and minority hypotheses |
+| [leapsim](https://pypi.org/project/leapsim/) | simulation testbed built on the four packages above |
+| [leapsim-bench](https://github.com/CHML-real/leapsim-bench) | benchmark runs and result files (GitHub only) |
 
 ## 한국어 요약
 
