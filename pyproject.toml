@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "epistemic-space"
-version = "0.1.0"
+version = "0.1.1"
 description = "Epistemic state spaces for generative models: Fisher-Rao predictive simplex, partition lattice of ontologies (VI metric), prompt information lattice, five-axis outcomes, total-cost ledger."
 readme = "README.md"
 requires-python = ">=3.10"

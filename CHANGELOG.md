@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## [Unreleased]
+
+## [0.1.1] - 2026-12-12
 
 - Preserve predictive support under temperature changes and use numerically stable distances.
 - Validate answer spaces, prompt entropy inputs, outcome axes, and cost entries.

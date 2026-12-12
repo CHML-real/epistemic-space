@@ -16,12 +16,12 @@ mismatch can be measured separately instead of being collapsed into one score.
 
 ## Install
 
-From a checkout of this repository:
-
 ```bash
-python -m pip install .            # NumPy only
-python -m pip install ".[dev]"     # development and cross-check tests
+python -m pip install epistemic-space          # NumPy only
+python -m pip install "epistemic-space[check]"  # cross-check against clusim
 ```
+
+From a checkout, `python -m pip install ".[dev]"` adds the development and cross-check tests.
 
 ## Quick start
 
