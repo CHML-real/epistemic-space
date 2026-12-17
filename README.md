@@ -1,6 +1,6 @@
 # epistemic-space
 
-[![PyPI](https://img.shields.io/pypi/v/epistemic-space)](https://pypi.org/project/epistemic-space/) [![Python](https://img.shields.io/pypi/pyversions/epistemic-space)](https://pypi.org/project/epistemic-space/) [![CI](https://github.com/CHML-real/epistemic-space/actions/workflows/ci.yml/badge.svg)](https://github.com/CHML-real/epistemic-space/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/epistemic-space)](https://pypi.org/project/epistemic-space/) [![Python](https://img.shields.io/pypi/pyversions/epistemic-space)](https://pypi.org/project/epistemic-space/) [![CI](https://github.com/CHML-real/epistemic-space/actions/workflows/ci.yml/badge.svg)](https://github.com/CHML-real/epistemic-space/actions/workflows/ci.yml) [![License: CHML Restricted](https://img.shields.io/badge/license-CHML%20Restricted-red.svg)](LICENSE)
 
 Epistemic state spaces for generative models, with exact metrics and lattice operations.
 
@@ -89,4 +89,6 @@ print(cost.efficiency(validated_novel=3))
 
 ## License
 
-MIT
+CHML Restricted License (Korea Exclusion) v1.0 — see [LICENSE](LICENSE).
+Use by nationals and legal entities of the Republic of Korea is not permitted, except for the author, Chaemun Lee (이채문).
+Versions released before 2026-12-17 remain under the MIT License.

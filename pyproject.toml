@@ -8,7 +8,7 @@ version = "0.1.1"
 description = "Epistemic state spaces for generative models: Fisher-Rao predictive simplex, partition lattice of ontologies (VI metric), prompt information lattice, five-axis outcomes, total-cost ledger."
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
+license = "LicenseRef-CHML-Restricted"
 license-files = ["LICENSE"]
 authors = [{ name = "Chaemun Lee" }]
 keywords = ["epistemic uncertainty", "hallucination", "information geometry", "fisher-rao", "variation of information", "partition lattice", "llm"]
